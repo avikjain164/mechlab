@@ -1,0 +1,429 @@
+@import 'tailwindcss';
+@import './theme.css';
+
+/* Touch devices: enlarge hit areas to 44px (UI UX Pro Max `touch-target-size`). */
+@custom-variant touch (@media (pointer: coarse));
+
+@layer base {
+  html {
+    color-scheme: dark;
+    /* Keep focused elements and anchor targets clear of the sticky header (WCAG 2.2 2.4.11). */
+    scroll-padding-top: 5rem;
+    background-color: var(--color-canvas);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss03', 'cv05';
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* One focus treatment everywhere: 2px ring, 2px offset (Master §12). */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Programmatic focus targets (e.g. <main> after navigation) show no ring. */
+  [tabindex='-1']:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Lucide icons: one stroke weight everywhere (Master §9). CSS overrides the SVG attribute. */
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+
+  ::selection {
+    background-color: rgb(59 130 246 / 0.4);
+    color: var(--color-fg);
+  }
+
+  * {
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------- Project utilities ---------- */
+
+/* App content container: max 1280px, 16/24/32px gutters. */
+@utility container-app {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Landing container: max 1152px. */
+@utility container-page {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Display role: landing hero H1 only. */
+@utility text-display {
+  font-size: clamp(2.5rem, 1.55rem + 3.4vw, 4rem);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+/* Eyebrow: small uppercase label for groups and eyebrows. */
+@utility eyebrow {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-fg-subtle);
+}
+
+/*
+ * Minimum 44×44px hit area on coarse pointers without changing visual size
+ * (UI UX Pro Max `touch-target-size`). Apply to compact interactive elements.
+ */
+@utility touch-target {
+  position: relative;
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+/* Standard UI transition for color/border/shadow/opacity state changes. */
+@utility transition-ui {
+  transition-property: color, background-color, border-color, box-shadow, opacity, outline-color;
+  transition-duration: 120ms;
+  transition-timing-function: var(--ease-standard);
+}
+
+/* ---------- Surfaces with depth (Master §8, revised) ---------- */
+
+/* Panel: lit top edge + faint vertical falloff. Reads as a physical instrument face. */
+@utility surface-panel {
+  background-color: var(--color-panel);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.028), rgb(255 255 255 / 0) 120px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.045);
+}
+
+/* Raised instrument: panel + floating shadow (hero instrument, featured cards). */
+@utility surface-raised {
+  background-color: var(--color-panel);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0) 160px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    var(--shadow-xl);
+}
+
+/* Engineering-paper grid, faded out at the edges. Decorative; never behind body text. */
+@utility bg-blueprint {
+  background-image:
+    linear-gradient(to right, rgb(148 163 184 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgb(148 163 184 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.035) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%);
+}
+
+/* Hairline divider that fades at both ends. */
+@utility divider-fade {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-line-strong) 20%,
+    var(--color-line-strong) 80%,
+    transparent
+  );
+}
+
+/* Hover lift for interactive cards: transform only (no layout shift). */
+@utility card-interactive {
+  transition-property: transform, border-color, box-shadow, background-color;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-standard);
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-lg);
+  }
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+/* Tinted icon tile: set --tone to a hue variable (see <ToneIcon>). */
+@utility tone-tile {
+  color: var(--tone);
+  background-image: linear-gradient(
+    140deg,
+    color-mix(in oklab, var(--tone) 26%, transparent),
+    color-mix(in oklab, var(--tone) 7%, transparent)
+  );
+  border: 1px solid color-mix(in oklab, var(--tone) 34%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 8px 20px -12px color-mix(in oklab, var(--tone) 80%, transparent);
+}
+
+/* Card with a tone hairline on top and a tinted glow on hover. */
+@utility card-tone {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition-property: transform, border-color, box-shadow;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-standard);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--tone), transparent 85%);
+    opacity: 0.85;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -40% -20% auto auto;
+    width: 70%;
+    aspect-ratio: 1;
+    z-index: -1;
+    background: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--tone) 18%, transparent),
+      transparent 65%
+    );
+    opacity: 0.55;
+    transition: opacity 220ms var(--ease-standard);
+  }
+  &:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--tone) 40%, var(--color-line));
+    box-shadow:
+      var(--shadow-lg),
+      0 12px 32px -18px color-mix(in oklab, var(--tone) 70%, transparent);
+  }
+  &:hover::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+/* Scroll reveal: hidden until the element enters the viewport (see <Reveal>). */
+@layer components {
+  .reveal-pending {
+    opacity: 0;
+  }
+  .reveal-in {
+    animation: var(--animate-reveal);
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-pending {
+      opacity: 1;
+    }
+  }
+}
+
+/* ---------- Schematic animations (play on card hover / keyboard focus) ----------
+   Each resolves to the static drawing at rest and under reduced motion. */
+@layer components {
+  .schematic-spin,
+  .schematic-osc-spring,
+  .schematic-osc-block,
+  .schematic-slide {
+    transform-box: view-box;
+  }
+  .group:is(:hover, :focus-visible) .schematic-spin {
+    animation: spin var(--spin-dur, 4s) linear infinite;
+    animation-direction: var(--spin-dir, normal);
+  }
+  .group:is(:hover, :focus-visible) .schematic-draw {
+    animation: draw 1.8s var(--ease-enter) infinite;
+  }
+  .group:is(:hover, :focus-visible) .schematic-osc-spring {
+    animation: osc-spring 1.8s ease-in-out infinite;
+  }
+  .group:is(:hover, :focus-visible) .schematic-osc-block {
+    animation: osc-block 1.8s ease-in-out infinite;
+  }
+  .group:is(:hover, :focus-visible) .schematic-fade {
+    opacity: 0;
+  }
+  .schematic-fade {
+    transition: opacity 200ms var(--ease-standard);
+  }
+  .group:is(:hover, :focus-visible) .schematic-slide {
+    animation: incline-slide 2.2s cubic-bezier(0.5, 0, 0.9, 0.6) infinite;
+  }
+  @keyframes osc-spring {
+    25% {
+      transform: scaleX(var(--osc-a, 0.9));
+    }
+    75% {
+      transform: scaleX(var(--osc-b, 1.1));
+    }
+  }
+  @keyframes osc-block {
+    25% {
+      transform: translateX(var(--osc-shift, -10px));
+    }
+    75% {
+      transform: translateX(calc(var(--osc-shift, -10px) * -1));
+    }
+  }
+  @keyframes incline-slide {
+    70% {
+      transform: translate(var(--slide-x), var(--slide-y));
+      opacity: 1;
+    }
+    84% {
+      transform: translate(var(--slide-x), var(--slide-y));
+      opacity: 0;
+    }
+    85% {
+      transform: none;
+      opacity: 0;
+    }
+  }
+}
+
+/* ---------- Range slider (native input, styled) ---------- */
+@layer components {
+  .ml-range {
+    --fill: 50%;
+    appearance: none;
+    width: 100%;
+    height: 24px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .ml-range:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .ml-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      var(--color-primary) 0 var(--fill),
+      var(--color-line-strong) var(--fill) 100%
+    );
+  }
+  .ml-range::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--color-line-strong);
+  }
+  .ml-range::-moz-range-progress {
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--color-primary);
+  }
+  .ml-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6px;
+    border-radius: 9999px;
+    background: var(--color-fg);
+    border: 0;
+    box-shadow: 0 0 0 3px var(--color-primary);
+    transition: box-shadow 120ms var(--ease-standard);
+  }
+  .ml-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: var(--color-fg);
+    border: 0;
+    box-shadow: 0 0 0 3px var(--color-primary);
+  }
+  .ml-range:hover::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px var(--color-primary);
+  }
+  .ml-range:focus-visible {
+    outline: none;
+  }
+  .ml-range:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 3px var(--color-primary),
+      0 0 0 5px var(--color-canvas),
+      0 0 0 7px var(--color-focus);
+  }
+  .ml-range:focus-visible::-moz-range-thumb {
+    box-shadow:
+      0 0 0 3px var(--color-primary),
+      0 0 0 5px var(--color-canvas),
+      0 0 0 7px var(--color-focus);
+  }
+}

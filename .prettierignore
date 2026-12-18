@@ -1,0 +1,8 @@
+dist
+coverage
+node_modules
+package-lock.json
+.claude
+design-system/mechlab/_generated
+playwright-report
+test-results

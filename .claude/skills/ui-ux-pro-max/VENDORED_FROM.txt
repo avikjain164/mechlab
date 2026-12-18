@@ -1,0 +1,1 @@
+ui-ux-pro-max v2.15.0 @ b8120d26abb98dd435d8fdc47f780e44475b357b (github.com/nextlevelbuilder/ui-ux-pro-max-skill)
