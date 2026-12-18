@@ -161,7 +161,8 @@ describe('mobile navigation', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Navigation' })).not.toBeInTheDocument(),
     );
-    expect(router.state.location.pathname).toBe('/simulations');
+    // The route is lazy-loaded, so navigation can finish after the drawer closes (slow CI).
+    await waitFor(() => expect(router.state.location.pathname).toBe('/simulations'));
   });
 });
 
