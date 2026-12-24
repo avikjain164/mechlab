@@ -3,15 +3,9 @@
 **Explore. Calculate. Engineer.**
 
 MechLab is an interactive mechanical engineering and physics workspace for high school, AP Physics and
-introductory college engineering students: unit-aware calculators, live simulations, a learning library
+introductory college engineering students: unit aware calculators, live simulations, a learning library
 and verified challenges.
 
-> **Status: all eight milestones built.** Calculators, simulations, the learning library, 42 verified
-> challenges, accounts (Supabase), saved work, achievements, profiles and an opt-in leaderboard.
-> Without Supabase configured the app runs in **local mode** (progress kept in this browser only, labeled
-> everywhere). Accounts go live once you connect a Supabase project; see
-> [Enabling accounts](#enabling-accounts-supabase). Running locally is not the same as being
-> production-ready: see [Before launch](#before-launch).
 
 ---
 
